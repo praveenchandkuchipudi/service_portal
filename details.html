@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Details</title>
+<style>
+  body {
+    font-family: Arial;
+    background: #f8fafc;
+    padding: 30px;
+  }
+  .card {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+  }
+  h2 {
+    color: #2563eb;
+    margin-bottom: 10px;
+  }
+  .btn-back {
+    background: #2563eb;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    margin-top: 20px;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2 id="serviceName"></h2>
+  <p id="serviceDesc"></p>
+
+  <h3>Available Services:</h3>
+  <ul id="serviceFeatures"></ul>
+
+  <button class="btn-back" onclick="goBack()">⬅ Back to Dashboard</button>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const service = params.get("service");
+
+const servicesData = {
+  "ac-repair": {
+    name: "AC Repair",
+    desc: "Air conditioning repair & maintenance.",
+    features: ["AC Installation", "Gas Refilling", "Cooling Issue Fix", "General Service"]
+  },
+  "appliance-repair": {
+    name: "Appliance Repair",
+    desc: "Home appliance repair services.",
+    features: ["Washing Machine", "Refrigerator", "Microwave", "TV Repair"]
+  },
+  "auto-mechanic": {
+    name: "Auto Mechanic",
+    desc: "Vehicle repair & maintenance.",
+    features: ["Oil change", "Engine check", "Brake repair", "Full service"]
+  },
+  "carpenter": {
+    name: "Carpenter",
+    desc: "Woodwork and furniture service.",
+    features: ["Furniture Making", "Door Repair", "Custom Woodwork"]
+  },
+  "electric-workers": {
+    name: "Electric Workers",
+    desc: "Electrical installation and repair.",
+    features: ["Wiring", "Fuse Repair", "Switch Boards", "Lighting Install"]
+  },
+  "tailoring": {
+    name: "Tailoring",
+    desc: "Custom clothing and alterations.",
+    features: ["Custom Stitching", "Blouse & Suit", "Alterations"]
+  },
+  "plumbing": {
+    name: "Plumbing",
+    desc: "Pipe & bathroom fitting services.",
+    features: ["Leak Fix", "Tap Install", "Drain Cleaning"]
+  },
+  "chef": {
+    name: "Cook / Chef",
+    desc: "Professional cooking services.",
+    features: ["Home Chef", "Event Catering", "Tiffin Service"]
+  },
+  "beauty-services": {
+    name: "Beauty Services",
+    desc: "Makeup and salon services.",
+    features: ["Bridal Makeup", "Hair Styling", "Facials"]
+  },
+  "babysitting": {
+    name: "Babysitting",
+    desc: "Childcare services.",
+    features: ["Infant Care", "Toddler Care", "Hourly Babysitting"]
+  },
+  "welding": {
+    name: "Welding",
+    desc: "Metal welding & fabrication.",
+    features: ["Gate Work", "Metal Frames", "Repair Welding"]
+  },
+  "photographer": {
+    name: "Photographer",
+    desc: "Event and portrait photography.",
+    features: ["Wedding Shoots", "Portraits", "Event Coverage"]
+  },
+  "mehendi-artist": {
+    name: "Mehendi Artist",
+    desc: "Henna art for occasions.",
+    features: ["Bridal Mehendi", "Function Mehendi", "Arabic Designs"]
+  },
+  "home-tutor": {
+    name: "Home Tutor",
+    desc: "Home and online teaching.",
+    features: ["School Subjects", "Competitive Exams", "Coding Classes"]
+  }
+};
+
+document.getElementById("serviceName").textContent = servicesData[service].name;
+document.getElementById("serviceDesc").textContent = servicesData[service].desc;
+
+servicesData[service].features.forEach(f => {
+  let li = document.createElement("li");
+  li.textContent = f;
+  document.getElementById("serviceFeatures").appendChild(li);
+});
+
+function goBack() {
+  window.location.href = "dashboard.html";
+}
+</script>
+
+</body>
+</html>

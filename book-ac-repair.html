@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book AC Repair Service</title>
+    <link rel="stylesheet" href="booking.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 AC Repair Service</h1>
+            <p>Professional air conditioning repair and maintenance</p>
+        </div>
+        
+        <div class="content">
+            <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+            
+            <div id="alert-container"></div>
+            
+            <div class="workers-section">
+                <h2>Select a Technician</h2>
+                <div class="workers-grid" id="workers-grid">
+                    <!-- Workers will be loaded here -->
+                </div>
+            </div>
+            
+            <form class="booking-form" id="booking-form">
+                <h3>Booking Details</h3>
+                
+                <div class="form-group">
+                    <label for="customer_name">Full Name *</label>
+                    <input type="text" id="customer_name" name="customer_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customer_phone">Phone Number *</label>
+                    <input type="tel" id="customer_phone" name="customer_phone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customer_address">Service Address *</label>
+                    <textarea id="customer_address" name="customer_address" required placeholder="Enter complete address where service is needed"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="booking_date">Preferred Date *</label>
+                        <input type="date" id="booking_date" name="booking_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="booking_time">Preferred Time *</label>
+                        <input type="time" id="booking_time" name="booking_time" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="special_requirements">Special Requirements</label>
+                    <textarea id="special_requirements" name="special_requirements" placeholder="Any specific requirements or issues with your AC"></textarea>
+                </div>
+                
+                <button type="submit" class="btn" id="submit-btn">Book AC Repair Service</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let selectedWorker = null;
+        const serviceSlug = 'ac-repair';
+
+        // Load workers
+        fetch(`get_workers.php?service=${serviceSlug}`)
+            .then(response => response.json())
+            .then(workers => {
+                const grid = document.getElementById('workers-grid');
+                grid.innerHTML = workers.map(worker => `
+                    <div class="worker-card" onclick="selectWorker(${worker.id})">
+                        <div class="worker-name">${worker.name}</div>
+                        <div class="worker-info">📍 ${worker.location}</div>
+                        <div class="worker-info">🔧 ${worker.experience} years experience</div>
+                        <div class="worker-info">📞 ${worker.phone}</div>
+                        <div class="rating">${'⭐'.repeat(Math.floor(worker.rating))}</div>
+                    </div>
+                `).join('');
+            });
+
+        function selectWorker(workerId) {
+            selectedWorker = workerId;
+            document.querySelectorAll('.worker-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.worker-card').classList.add('selected');
+        }
+
+        // Set minimum date to today
+        document.getElementById('booking_date').min = new Date().toISOString().split('T')[0];
+
+        // Handle form submission
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!selectedWorker) {
+                showAlert('Please select a technician first', 'error');
+                return;
+            }
+
+            const formData = new FormData(this);
+            formData.append('service', serviceSlug);
+            formData.append('worker_id', selectedWorker);
+
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('submit-btn').textContent = 'Booking...';
+
+            fetch('book_service.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    this.reset();
+                    selectedWorker = null;
+                    document.querySelectorAll('.worker-card').forEach(card => {
+                        card.classList.remove('selected');
+                    });
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showAlert('Booking failed. Please try again.', 'error');
+            })
+            .finally(() => {
+                document.getElementById('submit-btn').disabled = false;
+                document.getElementById('submit-btn').textContent = 'Book AC Repair Service';
+            });
+        });
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alert-container');
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
